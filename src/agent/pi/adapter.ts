@@ -80,6 +80,21 @@ interface SessionProcess {
   catalog?: Set<string>;
 }
 
+/** Grace before closing a turn whose prompt pi reported as handled. */
+const HANDLED_GRACE_MS = 1_500;
+
+/**
+ * pi's RPC `prompt` response carries `data.disposition`: "started" (a run
+ * begins), "queued" (taken during a run) or "handled" (an extension command or
+ * input handler consumed it; no run, so no agent_settled). Only "handled" means
+ * the turn is already over.
+ */
+export function promptWasHandled(res: { success?: boolean; data?: unknown }): boolean {
+  if (!res.success) return false;
+  const d = res.data as { disposition?: unknown } | undefined;
+  return d?.disposition === 'handled';
+}
+
 export class PiAdapter implements AgentAdapter {
   readonly id = 'pi';
   readonly displayName = 'pi';
@@ -264,6 +279,13 @@ export class PiAdapter implements AgentAdapter {
           finish();
           return;
         }
+        // A prompt an extension command or input handler consumed starts no
+        // run, so agent_settled never comes. Close the turn ourselves instead
+        // of holding the slot until the 60-minute watchdog fires.
+        const handled = promptWasHandled(sendRes);
+        if (handled) {
+          log.info('agent', 'pi-prompt-handled', { runId: opts.runId });
+        }
         // pi does not broadcast its session id on the event stream; get_state
         // is the canonical read. Emit the bridge's `system` event so the
         // session store can resume this session on later turns (/new then
@@ -277,6 +299,18 @@ export class PiAdapter implements AgentAdapter {
           }
         } else {
           push({ type: 'system', sessionId: opts.sessionId });
+        }
+        if (handled) {
+          // Grace window: if pi did start something after all, let it settle.
+          await new Promise((r) => setTimeout(r, HANDLED_GRACE_MS));
+          if (!live.translator.hasSettled && sp.active === live) {
+            sp.active = undefined;
+            sp.lastUsed = Date.now();
+            push({ type: 'text', delta: '（pi 把这条当命令处理了，没有开始新一轮对话。）' });
+            push({ type: 'done', terminationReason: 'normal' });
+            finish();
+          }
+          return;
         }
         // Watchdog: a run that never settles (process hung, stream lost)
         // must not hold the conversation slot forever.

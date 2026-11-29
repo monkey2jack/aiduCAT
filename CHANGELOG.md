@@ -28,6 +28,7 @@ aiduCAT 的版本号用 `f` 前缀（f0.1、f0.2+ …），`package.json` 里是
 - **pi 到 70% 自动压缩**（Wei 11-24）：aiduCAT 往 pi 的 settings.json 合并写 `compaction.modelOverrides["10router/<模型>"].reserveTokens` = 窗口的 30%；settings.json 没有 retry 时补默认（6 次、5 秒起、最长 60 秒）。只改自己管的键，主人写的其它设置保留，读不出的文件不碰。（`d9d043b`）
 - **pi 能看图**：网关标为支持视觉的 combo 在 models.json 里声明 `input: ["text","image"]`，pi 的读文件工具就会把图片交给模型，而不是拒收。（`a599e89`）
 - **clarify 选完保留整张卡**（Wei 11-25）：以前在 clarify 下拉框里选完，整张卡被替换成两行回执，前面的回答和面板都不见了（Claude Code / pi 都这样）。现在 aiduCAT 记住以 clarify 结尾的终卡（落盘、重启不丢，最多 30 张、14 天），选完只把下拉框换成「✅ 已选」，其余原样保留；找不到旧卡时才退回两行回执。（`7ff366c`）
+- **pi 把消息当命令处理时不再干等**：pi 的 RPC 回复里 `disposition` 为 `handled`（被扩展命令或输入处理器吃掉、没有开新一轮）时，以前 aiduCAT 会一直等 `agent_settled`，直到 60 分钟超时才放开会话。现在等 1.5 秒确认没有新一轮，就在卡片上写明并正常收尾。（pi 1.7.0 适配检查时发现）
 
 ## f0.6 — 2026-11-19（package 0.6.0）
 

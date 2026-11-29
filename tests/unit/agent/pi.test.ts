@@ -194,3 +194,14 @@ describe('pi models.json vision', () => {
     expect(t.input).toBeUndefined();
   });
 });
+
+describe('pi prompt disposition', () => {
+  it('treats only a successful "handled" prompt as an already-finished turn', async () => {
+    const { promptWasHandled } = await import('../../../src/agent/pi/adapter');
+    expect(promptWasHandled({ success: true, data: { disposition: 'handled' } })).toBe(true);
+    expect(promptWasHandled({ success: true, data: { disposition: 'started' } })).toBe(false);
+    expect(promptWasHandled({ success: true, data: { disposition: 'queued' } })).toBe(false);
+    expect(promptWasHandled({ success: true })).toBe(false);
+    expect(promptWasHandled({ success: false, data: { disposition: 'handled' } })).toBe(false);
+  });
+});
