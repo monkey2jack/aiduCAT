@@ -72,7 +72,7 @@ describe('Bridge command contracts', () => {
 
     h.workspaces.setCwd('chat-b', alternate);
     await expect(h.run('/ws', { scope: 'chat-b', chatId: 'chat-b' })).resolves.toBe(true);
-    expect(JSON.stringify(lastContent(h.channel))).not.toContain('main');
+    expect(JSON.stringify(lastContent(h.channel))).toContain('暂无命名工作目录。');
 
     await expect(h.run('/ws use main', { scope: 'chat-b', chatId: 'chat-b' })).resolves.toBe(true);
     expect(lastMarkdown(h.channel)).toContain('未找到工作目录别名');

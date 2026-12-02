@@ -1,22 +1,25 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import pkg from '../../../package.json';
 
 const read = (f: string) => readFile(new URL(`../../../${f}`, import.meta.url), 'utf8');
 
 // f0.4+ (Wei 2026-11-02): Hermes Agent is the third agent; READMEs explain how
 // to use it and compare gateway style (Hermes gateway + aiduPOP) with bridge style.
-describe('f0.4+ Hermes docs (package 0.4.2)', () => {
-  it('package 0.5.0', () => {
-    expect(pkg.version).toBe('0.6.0');
+describe('f0.4+ Hermes docs', () => {
+  it('the agent badge lists the supported tools in every language', async () => {
+    for (const file of ['README.md', 'README.zh.md', 'README.en.md']) {
+      const md = await read(file);
+      const badge = md.match(/badge\/agent-([^/)]+)-\w+\.svg/)?.[1];
+      const labels = decodeURIComponent(badge ?? '').split(' | ');
+      expect(labels, file).toEqual(expect.arrayContaining(['Claude Code', 'Codex', 'Hermes', 'DSH', 'OpenCode', 'pi']));
+    }
   });
 
-  it('zh READMEs: three agents per profile, setup, tested behaviour, gateway vs bridge, model gateway note', async () => {
+  it('zh READMEs: Hermes per-profile setup, tested behaviour, gateway vs bridge, model gateway note', async () => {
     for (const f of ['README.md', 'README.zh.md']) {
       const md = await read(f);
       for (const s of [
         'Claude Code / Codex CLI / Hermes Agent',
-        'badge/agent-Claude%20Code%20%7C%20Codex%20%7C%20Hermes-orange',
         '## Hermes Agent 接入（f0.4+）',
         'profile create hermes --agent hermes',
         'outsiderToolsets',
@@ -39,7 +42,6 @@ describe('f0.4+ Hermes docs (package 0.4.2)', () => {
     const md = await read('README.en.md');
     for (const s of [
       'Claude Code / Codex CLI / Hermes Agent',
-      'badge/agent-Claude%20Code%20%7C%20Codex%20%7C%20Hermes-orange',
       '## Hermes Agent (f0.4+)',
       'profile create hermes --agent hermes',
       'outsiderToolsets',

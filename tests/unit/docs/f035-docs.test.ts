@@ -1,13 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import pkg from '../../../package.json';
 
 const read = (f: string) => readFile(new URL(`../../../${f}`, import.meta.url), 'utf8');
 const READMES = ['README.md', 'README.zh.md', 'README.en.md'];
 
 describe('f035 version f0.3.5 (package 0.3.5) docs', () => {
-  it('f035 package moved past 0.3.5 (now 0.5.0) and no README still carries the f0.3.5 badge', async () => {
-    expect(pkg.version).toBe('0.6.0');
+  it('f035 no README still carries the f0.3.5 badge', async () => {
     for (const f of READMES) expect(await read(f), f).not.toContain('badge/version-f0.3.5-blue');
   });
 

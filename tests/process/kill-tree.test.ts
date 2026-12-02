@@ -1,25 +1,29 @@
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { execFile, spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
-import { afterEach, describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { killProcessTree } from '../../src/platform/kill-tree.js';
+import { spawnProcess } from '../../src/platform/spawn.js';
 
-const execFileAsync = promisify(execFile);
-const cleanup: string[] = [];
+function isAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code !== 'ESRCH';
+  }
+}
 
-afterEach(async () => {
-  await Promise.all(cleanup.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-});
-
-describe('killProcessTree', () => {
-  it.skipIf(process.platform !== 'win32')('kills a live Windows process tree', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'aiduCAT-kill-tree-'));
-    cleanup.push(dir);
-    const childPath = join(dir, 'child.mjs');
-    const parentPath = join(dir, 'parent.mjs');
-    const marker = join(dir, 'child.pid');
+it.skipIf(process.platform !== 'win32')('stops a Windows CLI shim and its descendants', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'aiduCAT kill tree '));
+  const marker = join(dir, 'child.pid');
+  const launcher = join(dir, 'mock agent.cmd');
+  const parentPath = join(dir, 'parent.mjs');
+  const childPath = join(dir, 'child.mjs');
+  let launcherPid: number | undefined;
+  let childPid: number | undefined;
+  try {
     await writeFile(childPath, [
       'import { writeFileSync } from "node:fs";',
       `writeFileSync(${JSON.stringify(marker)}, String(process.pid));`,
@@ -31,17 +35,20 @@ describe('killProcessTree', () => {
       'child.unref();',
       'setInterval(() => {}, 60_000);',
     ].join('\n'));
-    await chmod(childPath, 0o755);
-    await chmod(parentPath, 0o755);
-    const parent = spawn(process.execPath, [parentPath], { stdio: 'ignore', windowsHide: true });
-    let childPid = '';
-    for (let i = 0; i < 100 && !childPid; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      childPid = await readFile(marker, 'utf8').catch(() => '');
-    }
-    expect(Number(childPid)).toBeGreaterThan(0);
-    await killProcessTree(parent.pid, 'test');
-    await expect(execFileAsync('tasklist.exe', ['/FI', `PID eq ${parent.pid}`, '/FO', 'CSV', '/NH'])).resolves.toMatchObject({ stdout: expect.not.stringContaining(String(parent.pid)) });
-    await expect(execFileAsync('tasklist.exe', ['/FI', `PID eq ${Number(childPid)}`, '/FO', 'CSV', '/NH'])).resolves.toMatchObject({ stdout: expect.not.stringContaining(childPid) });
-  }, 20_000);
-});
+    await writeFile(launcher, `@echo off\r\n"${process.execPath}" "%~dp0parent.mjs" %*\r\n`);
+    const root = spawnProcess(launcher, [], { cwd: dir, stdio: 'ignore', windowsHide: true });
+    await once(root, 'spawn');
+    launcherPid = root.pid!;
+    await expect.poll(async () => {
+      childPid = Number(await readFile(marker, 'utf8').catch(() => ''));
+      return childPid;
+    }, { timeout: 5_000 }).toBeGreaterThan(0);
+
+    await killProcessTree(launcherPid, 'test');
+    await expect.poll(() => isAlive(launcherPid!) || isAlive(childPid!), { timeout: 5_000 }).toBe(false);
+  } finally {
+    if (launcherPid && isAlive(launcherPid)) await killProcessTree(launcherPid, 'test-cleanup');
+    if (childPid && isAlive(childPid)) await killProcessTree(childPid, 'test-cleanup');
+    await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  }
+}, 20_000);

@@ -12,10 +12,10 @@
 >
 > 为 Claude Code / Codex CLI / Hermes Agent / DSH / OpenCode / pi 提供统一的飞书桥接：同一张卡片、同一套指令、同一套权限。
 
-[![Version](https://img.shields.io/badge/version-f0.6-blue.svg)](https://github.com/monkey2jack/aiduCAT)
+[![Version](https://img.shields.io/badge/version-f0.6%2B-blue.svg)](https://github.com/monkey2jack/aiduCAT)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Node 20+](https://img.shields.io/badge/node-20.12%2B-brightgreen.svg)](https://nodejs.org/)
-[![Claude Code](https://img.shields.io/badge/agent-Claude%20Code%20%7C%20Codex%20%7C%20Hermes%20%7C%20pi-orange.svg)](https://docs.anthropic.com/en/docs/claude-code/quickstart)
+[![Node 24 LTS](https://img.shields.io/badge/node-24_LTS-brightgreen.svg)](https://nodejs.org/)
+[![Agents](https://img.shields.io/badge/agent-Claude%20Code%20%7C%20Codex%20%7C%20Hermes%20%7C%20DSH%20%7C%20OpenCode%20%7C%20pi-orange.svg)](https://github.com/monkey2jack/aiduCAT)
 [![aiduCAT](https://img.shields.io/badge/aiduCAT-Claude--code_Agent_Texting-1f4e79.svg)](https://github.com/monkey2jack/aiduCAT)
 
 **中文** | **[📖 English](./README.en.md)**
@@ -27,13 +27,13 @@
 
 ## aiduCAT 是什么？
 
-**<b style="color:#000000">ai</b><b style="color:#525252">du</b><b style="color:#1F4E79">CAT</b>·<b style="color:#000000">爱</b><b style="color:#525252">嘟</b><b style="color:#1F4E79">妙咪飞</b>**，全称 **Coding Agent Texting**（编程代理短信/消息化），是给 **Claude Code / Codex CLI / Hermes Agent / DSH(DeepSeek Harness) / OpenCode** 装上的一只飞书猫（按 profile 五选一，f0.4+ 起支持 Hermes、f0.5++ 起支持 DSH、f0.6 起支持 OpenCode） —— 把本地编程 agent 的思考、工具调用和最终答案，实时装进一张仿 [aiduPOP](https://github.com/monkey2jack/aiduPOP) 泡波样式的飞书流式卡片。
+**<b style="color:#000000">ai</b><b style="color:#525252">du</b><b style="color:#1F4E79">CAT</b>·<b style="color:#000000">爱</b><b style="color:#525252">嘟</b><b style="color:#1F4E79">妙咪飞</b>**，全称 **Coding Agent Texting**（编程代理短信/消息化），是给 **Claude Code / Codex CLI / Hermes Agent / DSH(DeepSeek Harness) / OpenCode / pi** 装上的一只飞书猫（每个 profile 选一种，f0.4+ 起支持 Hermes、f0.5++ 起支持 DSH、f0.6 起支持 OpenCode、f0.6+ 起支持 pi） —— 把本地编程 agent 的思考、工具调用和最终答案，实时装进一张仿 [aiduPOP](https://github.com/monkey2jack/aiduPOP) 泡波样式的飞书流式卡片。
 
 aiduCAT 起源并致敬上游 [zarazhangrui/lark-coding-agent-bridge](https://github.com/zarazhangrui/lark-coding-agent-bridge)（npm 包 `lark-channel-bridge`），在 MIT 协议的代码基础之上，做了一套完整的**泡波化改造**：
 
 | 特性 | 说明 |
 |------|------|
-| 🎭 **七大 agent 想用哪个**（f0.4+ Hermes、f0.5++ DSH、f0.6 OpenCode、f0.6+ pi） | 每个 profile 跑 Claude Code、Codex CLI、Hermes Agent、DSH(DeepSeek Harness)、OpenCode 或 pi，同一套卡片、指令与权限；详见 "Hermes Agent"、"DSH(DeepSeek Harness)"、"OpenCode / OpenChamber 接入" 与 "pi 接入" |
+| 🎭 **六种 agent 可选**（f0.4+ Hermes、f0.5++ DSH、f0.6 OpenCode、f0.6+ pi） | 每个 profile 跑 Claude Code、Codex CLI、Hermes Agent、DSH(DeepSeek Harness)、OpenCode 或 pi，同一套卡片、指令与权限 |
 | 🫧 **单面板泡波样式** | 答案流式显示在上方；思考与全部工具调用收进一只折叠面板（aiduPOP 布局） |
 | 💭 **计数头** | 面板头：`模型 · 💭 思考段数 · 🛠️ 工具数 · ⏱️ 用时`；运行中面板正上方顶格多一行状态词（aiduCATing / Thinking / Running，后跟加载动效），结束即消失 |
 | 🏷 **工具图标** | 面板头左侧显示当前 profile 用的编程工具图标（Claude Code / Codex / Hermes Agent / DSH / OpenCode），不看模型；模型名照常写在图标后面 |
@@ -46,7 +46,9 @@ aiduCAT 起源并致敬上游 [zarazhangrui/lark-coding-agent-bridge](https://gi
 
 ## 快速开始（从零安装）
 
-前提：Node.js >= 20.12.0；本机已装好并能直接运行 [Claude Code](https://docs.anthropic.com/en/docs/claude-code/quickstart)（或 [Codex CLI](https://developers.openai.com/codex/cli)、[Hermes Agent](https://github.com/NousResearch/hermes-agent)，DSH 与 Hermes 的接法见下方「Hermes Agent 接入」与「DSH(DeepSeek Harness)接入」），模型网关已在其环境或 `~/.claude/settings.json` 里配好（如 `ANTHROPIC_BASE_URL` / `ANTHROPIC_API_KEY`）。
+生产环境推荐使用 Node.js 24 LTS。源码安装支持的 Node.js 版本范围为 `^20.19.0 || >=22.12.0`。
+
+本机需装好并能直接运行 [Claude Code](https://docs.anthropic.com/en/docs/claude-code/quickstart)（或 [Codex CLI](https://developers.openai.com/codex/cli)、[Hermes Agent](https://github.com/NousResearch/hermes-agent)，DSH 与 Hermes 的接法见下方「Hermes Agent 接入」与「DSH(DeepSeek Harness)接入」），模型网关已在其环境或 `~/.claude/settings.json` 里配好（如 `ANTHROPIC_BASE_URL` / `ANTHROPIC_API_KEY`）。
 
 ```bash
 git clone https://github.com/monkey2jack/aiduCAT.git
@@ -245,7 +247,7 @@ dsh --profile <profile> --json [--patch <abs.yml>] [--permission-mode <preset>] 
 
 ## OpenCode / OpenChamber 接入（f0.6）
 
-aiduCAT 现在有五种 agent，**按 profile 五选一**：Claude Code、Codex CLI、Hermes Agent、DSH、**OpenCode（含 OpenChamber 桌面端生态）**。同一套卡片、斜杠命令、白名单和群规则。
+每个 profile 可以选择 Claude Code、Codex CLI、Hermes Agent、DSH、**OpenCode（含 OpenChamber 桌面端）** 或 pi。同一套卡片、斜杠命令、白名单和群规则。
 
 ### 怎么接
 
@@ -586,6 +588,12 @@ pnpm install
 pnpm test
 pnpm typecheck
 pnpm build
+```
+
+OpenCode 在线测试会向选定的模型发起真实请求。在测试终端设置环境变量 `AIDUCAT_OPENCODE_LIVE=1`，并将 `AIDUCAT_OPENCODE_LIVE_MODEL` 设为要验证的模型 ID。测试默认从 `PATH` 查找 `opencode`，也可以用 `LARK_CHANNEL_OPENCODE_BIN` 指定可执行文件的路径。
+
+```bash
+pnpm exec vitest run tests/integration/agent/opencode-live.test.ts
 ```
 
 ## 致谢

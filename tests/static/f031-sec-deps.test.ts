@@ -9,7 +9,7 @@ describe('f031-sec-M5 vulnerable transitive deps are pinned to fixed versions', 
     };
     expect(pkg.pnpm?.overrides).toMatchObject({
       protobufjs: '^7.6.5',
-      ws: '^8.21.0',
+      ws: '^8.23.0',
       'follow-redirects': '^1.16.1',
       qs: '^6.16.1',
       '@protobufjs/utf8': '^1.1.1',

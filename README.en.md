@@ -10,12 +10,12 @@
 >
 > **Ask on top, process folded into one small panel, the result told by the panel's color.**
 >
-> Dress your Claude Code / Codex CLI / Hermes Agent / DSH (DeepSeek Harness) / pi in a Bubble-Wave Feishu card: deep-blue veins on paper white, one cat, zero noise.
+> Dress your Claude Code / Codex CLI / Hermes Agent / DSH (DeepSeek Harness) / OpenCode / pi in a Bubble-Wave Feishu card: deep-blue veins on paper white, one cat, zero noise.
 
-[![Version](https://img.shields.io/badge/version-f0.6-blue.svg)](https://github.com/monkey2jack/aiduCAT)
+[![Version](https://img.shields.io/badge/version-f0.6%2B-blue.svg)](https://github.com/monkey2jack/aiduCAT)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Node 20+](https://img.shields.io/badge/node-20.12%2B-brightgreen.svg)](https://nodejs.org/)
-[![Claude Code](https://img.shields.io/badge/agent-Claude%20Code%20%7C%20Codex%20%7C%20Hermes%20%7C%20pi-orange.svg)](https://docs.anthropic.com/en/docs/claude-code/quickstart)
+[![Node 24 LTS](https://img.shields.io/badge/node-24_LTS-brightgreen.svg)](https://nodejs.org/)
+[![Agents](https://img.shields.io/badge/agent-Claude%20Code%20%7C%20Codex%20%7C%20Hermes%20%7C%20DSH%20%7C%20OpenCode%20%7C%20pi-orange.svg)](https://github.com/monkey2jack/aiduCAT)
 [![aiduCAT](https://img.shields.io/badge/aiduCAT-Claude--code_Agent_Texting-1f4e79.svg)](https://github.com/monkey2jack/aiduCAT)
 
 **[📖 中文](./README.md)** | **English**
@@ -27,13 +27,13 @@
 
 ## What is aiduCAT?
 
-**aiduCAT☤爱嘟妙咪飞** — **Coding Agent Texting** — is a Feishu cat for **Claude Code / Codex CLI / Hermes Agent / DSH (DeepSeek Harness) / OpenCode** (one per profile; Hermes since f0.4+, DSH since f0.5++, OpenCode since f0.6): it streams your local coding agent's thinking, tool calls and final answer into a single Feishu card styled after [aiduPOP](https://github.com/monkey2jack/aiduPOP)'s Bubble Wave.
+**aiduCAT☤爱嘟妙咪飞** — **Coding Agent Texting** — is a Feishu cat for **Claude Code / Codex CLI / Hermes Agent / DSH (DeepSeek Harness) / OpenCode / pi** (one per profile, with Hermes since f0.4+, DSH since f0.5++, OpenCode since f0.6 and pi since f0.6+): it streams your local coding agent's thinking, tool calls and final answer into a single Feishu card styled after [aiduPOP](https://github.com/monkey2jack/aiduPOP)'s Bubble Wave.
 
 aiduCAT originates from and credits the upstream [zarazhangrui/lark-coding-agent-bridge](https://github.com/zarazhangrui/lark-coding-agent-bridge) (npm package `lark-channel-bridge`), an MIT-licensed project. On top of that code, aiduCAT adds a complete **Bubble Wave transformation**:
 
 | Feature | What it does |
 |------|------|
-| 🤖 **Seven agents, pick one** (Hermes f0.4+, DSH f0.5++, OpenCode f0.6, pi f0.6+) | Each profile runs Claude Code, Codex CLI, Hermes Agent, DSH (DeepSeek Harness), OpenCode or pi with the same cards, commands and allowlists; see "Hermes Agent", "DSH (DeepSeek Harness)" and "OpenCode / OpenChamber" and "pi" below |
+| 🤖 **Six agents, pick one** (Hermes f0.4+, DSH f0.5++, OpenCode f0.6, pi f0.6+) | Each profile runs Claude Code, Codex CLI, Hermes Agent, DSH (DeepSeek Harness), OpenCode or pi with the same cards, commands and allowlists |
 | 🫧 **Single Bubble-Wave panel** | The answer streams on top; thinking and every tool call fold into one collapsible panel (aiduPOP layout) |
 | 💭 **Counter header** | Panel header: `model · 💭 thinking segments · 🛠️ tools · ⏱️ elapsed`; while running a status line sits flush-left right above the panel (aiduCATing / Thinking / Running, followed by loading dots), gone on completion |
 | 🏷 **Agent icon** | The panel header shows the profile's coding agent (Claude Code / Codex / Hermes Agent / DSH / OpenCode), not the model vendor; the model id follows the icon |
@@ -46,7 +46,9 @@ aiduCAT originates from and credits the upstream [zarazhangrui/lark-coding-agent
 
 ## Quick start (from scratch)
 
-Prerequisites: Node.js >= 20.12.0, and a working [Claude Code](https://docs.anthropic.com/en/docs/claude-code/quickstart) (or [Codex CLI](https://developers.openai.com/codex/cli), or [Hermes Agent](https://github.com/NousResearch/hermes-agent) — see "Hermes Agent" and "DSH (DeepSeek Harness)" below) whose model gateway is already configured in its env or `~/.claude/settings.json` (e.g. `ANTHROPIC_BASE_URL` / `ANTHROPIC_API_KEY`).
+For production, use Node.js 24 LTS. Source builds support the Node.js range `^20.19.0 || >=22.12.0`.
+
+Install a working [Claude Code](https://docs.anthropic.com/en/docs/claude-code/quickstart) (or [Codex CLI](https://developers.openai.com/codex/cli), or [Hermes Agent](https://github.com/NousResearch/hermes-agent) — see "Hermes Agent" and "DSH (DeepSeek Harness)" below) whose model gateway is already configured in its env or `~/.claude/settings.json` (e.g. `ANTHROPIC_BASE_URL` / `ANTHROPIC_API_KEY`).
 
 ```bash
 git clone https://github.com/monkey2jack/aiduCAT.git
@@ -245,7 +247,7 @@ dsh --profile <profile> --json [--patch <abs.yml>] [--permission-mode <preset>] 
 
 ## OpenCode / OpenChamber integration (f0.6)
 
-aiduCAT supports five agents, **one per profile**: Claude Code, Codex CLI, Hermes Agent, DSH, and **OpenCode (including OpenChamber desktop)**. All share the same cards, slash commands, allowlists, and group rules.
+Each profile runs one of six agents. Choose Claude Code, Codex CLI, Hermes Agent, DSH, **OpenCode (including OpenChamber desktop)** or pi. All share the same cards, slash commands, allowlists, and group rules.
 
 ### Setup
 
@@ -581,6 +583,12 @@ pnpm install
 pnpm test
 pnpm typecheck
 pnpm build
+```
+
+The OpenCode live tests send real requests to the model you select. In your test shell, set `AIDUCAT_OPENCODE_LIVE=1` and set `AIDUCAT_OPENCODE_LIVE_MODEL` to the model ID you want to test. The tests use `opencode` from `PATH` by default. Set `LARK_CHANNEL_OPENCODE_BIN` to use a specific executable.
+
+```bash
+pnpm exec vitest run tests/integration/agent/opencode-live.test.ts
 ```
 
 ## Credits
