@@ -1,8 +1,11 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { OpencodeAdapter } from "../../../src/agent/opencode/adapter";
 import type { AgentEvent } from "../../../src/agent/types";
 
-describe("OpencodeAdapter Live Integration", () => {
+// Live test: needs a real opencode binary and network, so it only runs where
+// /usr/local/bin/opencode exists (CI runners and dev boxes without it skip).
+describe.skipIf(!existsSync("/usr/local/bin/opencode"))("OpencodeAdapter Live Integration", () => {
   it("runs opencode headlessly and streams text and done events", async () => {
     const adapter = new OpencodeAdapter({
       binary: "/usr/local/bin/opencode",

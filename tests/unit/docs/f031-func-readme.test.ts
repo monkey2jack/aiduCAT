@@ -8,7 +8,7 @@ const READMES = ['README.md', 'README.zh.md', 'README.en.md'];
 
 describe('f031-func-#5 READMEs + CHANGELOG match the code', () => {
   it('f031-func-#5 all three READMEs carry the current badge (f0.5, package 0.5.0)', async () => {
-    expect(pkg.version).toBe('0.6.0');
+    expect(pkg.version).toBe('0.6.1');
     for (const f of READMES) {
       const md = await read(f);
       expect(md, f).toContain('badge/version-f0.6-blue');
