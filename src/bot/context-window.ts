@@ -20,7 +20,11 @@ export function contextWindowForModel(model: string | undefined): number | undef
   const combos = cachedCombos();
   if (!combos) return undefined;
   const hit = combos.find((c) => c.name === model) ?? combos.find((c) => c.id === model);
-  return hit?.contextWindow;
+  // 2026-12-04 (Wei: 以 combo 为准): /api/combos carries no window, so fall
+  // back to the window 10router's /v1/models reports for this combo (its
+  // combo-caps aggregate), learned in the background refresh. Without it the
+  // Claude CLI got no override and /status showed "—".
+  return hit?.contextWindow ?? hit?.gatewayWindow;
 }
 
 /** Fallback when the combo carries no window (or no 10router at all): use the

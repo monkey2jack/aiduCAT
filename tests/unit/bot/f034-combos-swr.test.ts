@@ -9,7 +9,7 @@ vi.mock('../../../src/core/logger', () => ({
   log: { warn: (...a: unknown[]) => warn(...a), info: vi.fn(), debug: vi.fn(), error: vi.fn(), fail: vi.fn() },
 }));
 
-const ENV_KEYS = ['AIDU_10ROUTER_URL', 'AIDU_10ROUTER_TOKEN', 'ANTHROPIC_API_KEY', 'AIDUCAT_COMPACT_PCT'] as const;
+const ENV_KEYS = ['AIDU_10ROUTER_URL', 'AIDU_10ROUTER_TOKEN', 'AIDU_10ROUTER_API_KEY', 'AIDUCAT_PI_API_KEY', 'ANTHROPIC_API_KEY', 'AIDUCAT_COMPACT_PCT'] as const;
 const saved: Record<string, string | undefined> = {};
 const TR = { baseUrl: 'https://router.example', token: 'tok-test' };
 
@@ -194,6 +194,28 @@ describe('f0.3.4 context window: combo → provider → CLI settings.json', () =
       modelProviders: { p1: { contextWindow: 400_000 } },
     };
     expect(resolveModelWindow(withProvider as never, 'Gemini-3.8-Flash')).toBe(400_000);
+  });
+
+  it('2026-12-04 combo window from 10router /v1/models (以 combo 为准) for every combo; declared window still wins', async () => {
+    process.env.AIDU_10ROUTER_API_KEY = 'sk-test';
+    vi.stubGlobal('fetch', vi.fn(async (u: string) =>
+      String(u).endsWith('/v1/models')
+        ? ok({ data: [
+            { id: 'GPT-6.2-Astra', context_length: 400_000 },
+            { id: 'Qwen4-Max', context_window: 262_144 },
+            { id: 'A', context_length: 128_000 },
+          ] })
+        : ok(combosBody(['GPT-6.2-Astra', 'Qwen4-Max', 'A', 'NoGateway'], { A: { contextWindow: 1_000_000 } })),
+    ));
+    const { fetchCombos, contextWindowForModel, resolveModelWindow } = await load();
+    await fetchCombos(TR);
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(contextWindowForModel('GPT-6.2-Astra')).toBe(400_000);
+    expect(contextWindowForModel('Qwen4-Max')).toBe(262_144);
+    expect(contextWindowForModel('A')).toBe(1_000_000);
+    expect(contextWindowForModel('NoGateway')).toBeUndefined();
+    expect(resolveModelWindow({ preferences: {} } as never, 'GPT-6.2-Astra')).toBe(400_000);
   });
 
   it('f034-#1 no window from aiduCAT → /status falls back to the CLI settings.json (900k / 600k)', async () => {
